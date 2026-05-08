@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>WebAgenda - Michel</title>
+    <style>
+        :root {
+            --primary: #25D366; /* Cor do WhatsApp - altere aqui se precisar */
+            --dark: #2c3e50;
+            --light: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1rem 0;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 420px;
+            box-sizing: border-box;
+        }
+
+        h2 { text-align: center; color: var(--dark); margin-bottom: 1.2rem; }
+
+        .form-group { margin-bottom: 1rem; }
+
+        .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+
+        .tab {
+            flex: 1;
+            padding: 0.9rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            background: #f7f9f9;
+            color: #333;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .tab-content { display: none; }
+
+        .tab-content.active { display: block; }
+
+        .request-card {
+            background: #fafafa;
+            border: 1px solid #e1e1e1;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 0.5rem;
+        }
+
+        .status {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status.pending { background: #fff4e5; color: #b35b00; }
+        .status.accepted { background: #e6f8ed; color: #2b7a43; }
+        .status.rejected { background: #fdecea; color: #a7000a; }
+
+        .request-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+
+        .request-actions button {
+            flex: 1;
+            min-width: 130px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .btn-accept { background: #25d366; color: white; }
+        .btn-reject { background: #f44336; color: white; }
+        .btn-update-time { background: #2c3e50; color: white; }
+        .btn-info-client {
+            width: 100%;
+            margin-bottom: 0.6rem;
+            background: #0066cc;
+            color: white;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .client-profile-section {
+            background: #f9fbfd;
+            border: 1px solid #dce4ec;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .client-profile-card {
+            display: grid;
+            gap: 0.65rem;
+        }
+
+        .client-profile-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+            align-items: center;
+            padding: 0.55rem 0.65rem;
+            background: #ffffff;
+            border: 1px solid #e4e9f0;
+            border-radius: 10px;
+        }
+
+        .client-profile-row strong {
+            color: #33475b;
+            font-weight: 700;
+        }
+
+        .client-profile-row span {
+            color: #556877;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        .client-profile-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .client-profile-header h4 {
+            margin: 0;
+            font-size: 1rem;
+            color: #102a43;
+        }
+
+        .profile-photo {
+            width: 70px;
+            min-width: 70px;
+            height: 70px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #dce4ec;
+        }
+
+        .profile-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        label { display: block; margin-bottom: 0.5rem; color: #667; font-weight: 700; font-size: 0.95rem; }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="time"],
+        input[type="file"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 0.6rem;
+        }
+
+        button:hover { background-color: #128C7E; }
+
+        .footer-note {
+            font-size: 0.82rem;
+            text-align: center;
+            color: #888;
+            margin-top: 1rem;
+        }
+
+        .error {
+            color: #b00020;
+            font-size: 0.88rem;
+            margin-top: 0.4rem;
+        }
+
+        .tab.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        #foto-preview img {
+            max-width: 150px;
+            max-height: 150px;
+            border-radius: 8px;
+            border: 2px solid var(--primary);
+        }
+
+        @media (max-width: 540px) {
+            .container {
+                padding: 1.2rem;
+                margin: 0 0.5rem;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                width: 100%;
+                padding: 0.9rem 0.8rem;
+            }
+
+            .request-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .request-actions {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .request-actions button,
+            button {
+                width: 100%;
+                font-size: 0.95rem;
+            }
+
+            .footer-note {
+                font-size: 0.76rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="tabs">
+        <button id="tab-perfil" class="tab active">Meu Perfil</button>
+        <button id="tab-agendar" class="tab">Agendar</button>
+        <button id="tab-demandas" class="tab">Gerenciar demandas</button>
+    </div>
+
+    <div id="tab-perfil-content" class="tab-content active">
+        <h2>Cadastro de Perfil</h2>
+
+        <div class="form-group">
+            <label for="perfil-nome">Nome:</label>
+            <input type="text" id="perfil-nome" placeholder="Seu nome completo" />
+        </div>
+
+        <div class="form-group">
+            <label for="perfil-endereco">Endereço:</label>
+            <input type="text" id="perfil-endereco" placeholder="Rua, número, bairro" />
+        </div>
+
+        <div class="form-group">
+            <label for="perfil-telefone">Telefone Fixo (opcional):</label>
+            <input type="text" id="perfil-telefone" placeholder="(XX) XXXX-XXXX" />
+        </div>
+
+        <div class="form-group">
+            <label for="perfil-whatsapp">WhatsApp:</label>
+            <input type="text" id="perfil-whatsapp" placeholder="(XX) 9XXXX-XXXX" />
+        </div>
+
+        <div class="form-group">
+            <label for="perfil-email">Email:</label>
+            <input type="text" id="perfil-email" placeholder="seu.email@exemplo.com" />
+        </div>
+
+        <div class="form-group">
+            <label for="perfil-datanascimento">Data de Nascimento:</label>
+            <input type="date" id="perfil-datanascimento" />
+        </div>
+
+        <div class="form-group">
+            <label for="perfil-foto">Foto:</label>
+            <input type="file" id="perfil-foto" accept="image/*" />
+            <div id="foto-preview" style="margin-top: 0.8rem; text-align: center;"></div>
+        </div>
+
+        <button id="btn-salvar-perfil">Salvar Perfil</button>
+        <p id="perfil-message" class="footer-note" style="display:none; margin-top: 0.8rem;"></p>
+    </div>
+
+    <div id="tab-agendar-content" class="tab-content">
+        <h2>Agendar com Michel</h2>
+
+        <div class="form-group">
+            <label for="nome">Seu Nome:</label>
+            <input type="text" id="nome" placeholder="Ex: João Silva" readonly />
+        </div>
+
+        <div class="form-group">
+            <label for="data">Data Desejada:</label>
+            <input type="date" id="data" />
+            <div id="data-erro" class="error" style="display:none;">Michel atende apenas às quintas-feiras. Escolha uma quinta-feira.</div>
+            <div id="data-booked-erro" class="error" style="display:none;">Data e horário já ocupados. Escolha outro horário ou outra data.</div>
+            <p id="datas-agendadas" class="footer-note" style="margin-top:0.4rem;">Nenhuma data agendada ainda.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="assunto">Descreva o assunto de forma breve:</label>
+            <textarea id="assunto" rows="3" placeholder="Ex: reunião sobre orçamento"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="hora">Horário:</label>
+            <input type="time" id="hora" step="3600" />
+        </div>
+
+        <button id="btn-agendar">Enviar solicitação</button>
+        <button id="btn-resetar" style="margin-top:0.5rem; background:#888;">Resetar testes</button>
+
+        <p class="footer-note">A solicitação será confirmada em Gerenciar demandas antes de ir para o WhatsApp.</p>
+    </div>
+
+    <div id="tab-demandas-content" class="tab-content">
+        <h2>Demandas de reunião</h2>
+        <p class="footer-note">Somente Michel tem acesso a esta área.</p>
+        <div id="admin-login" class="form-group">
+            <label for="admin-password">Senha Michel:</label>
+            <input type="password" id="admin-password" placeholder="Digite a senha..." />
+            <button id="btn-admin-login" style="margin-top:0.5rem;">Entrar</button>
+            <p id="admin-login-error" class="error" style="display:none; margin-top:0.5rem;"></p>
+        </div>
+        <div id="requests-list" style="display:none;"></div>
+    </div>
+</div>
+
+<script>
+    // CONFIGURAÇÃO: altere para o número real (DDI + DDD + número), sem sinais.
+    // Exemplo: Brazil São Paulo (11) -> 5511999999999
+    const numeroMichel = "5511999999999"; // <<-- SUBSTITUA PELO NÚMERO REAL
+
+    // Elementos do perfil
+    const perfilNome = document.getElementById('perfil-nome');
+    const perfilEndereco = document.getElementById('perfil-endereco');
+    const perfilTelefone = document.getElementById('perfil-telefone');
+    const perfilWhatsapp = document.getElementById('perfil-whatsapp');
+    const perfilEmail = document.getElementById('perfil-email');
+    const perfilDataNascimento = document.getElementById('perfil-datanascimento');
+    const perfilFoto = document.getElementById('perfil-foto');
+    const fotoPreview = document.getElementById('foto-preview');
+    const btnSalvarPerfil = document.getElementById('btn-salvar-perfil');
+    const perfilMessage = document.getElementById('perfil-message');
+    const tabPerfil = document.getElementById('tab-perfil');
+    const tabPerfilContent = document.getElementById('tab-perfil-content');
+
+    // Elementos do agendamento
+    const inputData = document.getElementById('data');
+    const inputHora = document.getElementById('hora');
+    const inputNome = document.getElementById('nome');
+    const inputAssunto = document.getElementById('assunto');
+    const btnAgendar = document.getElementById('btn-agendar');
+    const btnResetar = document.getElementById('btn-resetar');
+    const btnAdminLogin = document.getElementById('btn-admin-login');
+    const inputAdminPassword = document.getElementById('admin-password');
+    const adminLoginError = document.getElementById('admin-login-error');
+    const adminLoginPanel = document.getElementById('admin-login');
+    const divErro = document.getElementById('data-erro');
+    const divBookedErro = document.getElementById('data-booked-erro');
+    const pDatasAgendadas = document.getElementById('datas-agendadas');
+    const tabAgendar = document.getElementById('tab-agendar');
+    const tabDemandas = document.getElementById('tab-demandas');
+    const tabAgendarContent = document.getElementById('tab-agendar-content');
+    const tabDemandasContent = document.getElementById('tab-demandas-content');
+    const requestsList = document.getElementById('requests-list');
+    const requestsKey = 'webagenda-requests';
+    const perfilKey = 'webagenda-perfil';
+    const adminPassword = 'michel'; // altere para a senha desejada
+    let isAdminAuthenticated = false;
+    let perfilCarregado = false;
+
+    // Carregar perfil ao iniciar
+    carregarPerfil();
+
+    // Event listeners do perfil
+    btnSalvarPerfil.addEventListener('click', salvarPerfil);
+    tabPerfil.addEventListener('click', () => switchTab('perfil'));
+    tabAgendar.addEventListener('click', () => switchTab('agendar'));
+    tabDemandas.addEventListener('click', () => switchTab('demandas'));
+    perfilFoto.addEventListener('change', handleFotoChange);
+
+    // Valida data ao alterar: bloqueia sábados (6) e domingos (0)
+    inputData.addEventListener('change', () => {
+        if (!inputData.value) {
+            divErro.style.display = 'none';
+            divBookedErro.style.display = 'none';
+            return;
+        }
+        const dia = new Date(inputData.value + 'T00:00:00').getDay();
+        if (dia !== 4) { // 4 = quinta-feira
+            divErro.style.display = 'block';
+            divBookedErro.style.display = 'none';
+            // limpa seleção para forçar novo input
+            inputData.value = '';
+            return;
+        }
+        divErro.style.display = 'none';
+        divBookedErro.style.display = 'none';
+    });
+
+    inputHora.addEventListener('change', () => {
+        if (!inputData.value || !inputHora.value) {
+            divBookedErro.style.display = 'none';
+            return;
+        }
+        if (isSlotBooked(inputData.value, inputHora.value)) {
+            divBookedErro.style.display = 'block';
+            inputHora.value = '';
+        } else {
+            divBookedErro.style.display = 'none';
+        }
+    });
+
+    // Função principal ao clicar no botão
+    btnAgendar.addEventListener('click', enviarAgendamento);
+    btnResetar.addEventListener('click', resetarTestes);
+    btnAdminLogin.addEventListener('click', authenticateMichel);
+
+    requestsList.addEventListener('click', (event) => {
+        const action = event.target.dataset.action;
+        const id = event.target.dataset.id;
+        if (!action || !id) return;
+
+        if (action === 'accept') {
+            acceptRequest(Number(id));
+        }
+        if (action === 'reject') {
+            rejectRequest(Number(id));
+        }
+        if (action === 'update-time') {
+            const timeInput = document.querySelector(`[data-time-input="${id}"]`);
+            if (timeInput && timeInput.value) {
+                updateRequestTime(Number(id), timeInput.value);
+            }
+        }
+        if (action === 'toggle-client-info') {
+            toggleProfileOverview(event.target.closest('.request-card'));
+        }
+    });
+    function carregarPerfil() {
+        const perfil = getPerfil();
+        if (perfil) {
+            perfilNome.value = perfil.nome || '';
+            perfilEndereco.value = perfil.endereco || '';
+            perfilTelefone.value = perfil.telefone || '';
+            perfilWhatsapp.value = perfil.whatsapp || '';
+            perfilEmail.value = perfil.email || '';
+            perfilDataNascimento.value = perfil.datanascimento || '';
+            inputNome.value = perfil.nome || '';
+            perfilCarregado = true;
+            tabAgendar.classList.remove('disabled');
+            tabAgendar.disabled = false;
+
+            if (perfil.foto) {
+                fotoPreview.innerHTML = `<img src="${perfil.foto}" alt="Foto do perfil">`;
+            }
+        } else {
+            tabAgendar.classList.add('disabled');
+            tabAgendar.disabled = true;
+        }
+    }
+
+    function getPerfil() {
+        const stored = localStorage.getItem(perfilKey);
+        return stored ? JSON.parse(stored) : null;
+    }
+
+    function renderClientInfo(request) {
+        const perfil = request.perfil;
+        if (!perfil || !isAdminAuthenticated) {
+            return '';
+        }
+
+        const fotoHtml = perfil.foto ? `<div class="profile-photo"><img src="${perfil.foto}" alt="Foto do perfil"></div>` : '';
+        return `
+            <div class="client-profile-card">
+                <div class="client-profile-header">
+                    ${fotoHtml}
+                    <h4>Informações do cliente</h4>
+                </div>
+                <div class="client-profile-row"><strong>Nome:</strong><span>${perfil.nome || request.nome || '-'}</span></div>
+                <div class="client-profile-row"><strong>Endereço:</strong><span>${perfil.endereco || '-'}</span></div>
+                <div class="client-profile-row"><strong>Telefone Fixo:</strong><span>${perfil.telefone || '-'}</span></div>
+                <div class="client-profile-row"><strong>WhatsApp:</strong><span>${perfil.whatsapp || '-'}</span></div>
+                <div class="client-profile-row"><strong>Email:</strong><span>${perfil.email || '-'}</span></div>
+                <div class="client-profile-row"><strong>Data de Nascimento:</strong><span>${perfil.datanascimento || '-'}</span></div>
+            </div>
+        `;
+    }
+
+    function toggleProfileOverview(requestCardElement) {
+        const profileSection = requestCardElement.querySelector('.client-profile-section');
+        if (profileSection.style.display === 'block') {
+            profileSection.style.display = 'none';
+            return;
+        }
+        profileSection.style.display = 'block';
+    }
+
+    function salvarPerfil() {
+        const nome = perfilNome.value.trim();
+        const endereco = perfilEndereco.value.trim();
+        const telefone = perfilTelefone.value.trim();
+        const whatsapp = perfilWhatsapp.value.trim();
+        const email = perfilEmail.value.trim();
+        const datanascimento = perfilDataNascimento.value;
+
+        if (!nome || !endereco || !whatsapp || !email || !datanascimento) {
+            alert("Por favor, preencha todos os campos obrigatórios (Nome, Endereço, WhatsApp, Email e Data de Nascimento)!");
+            return;
+        }
+
+        const perfil = {
+            nome,
+            endereco,
+            telefone,
+            whatsapp,
+            email,
+            datanascimento,
+            foto: fotoPreview.querySelector('img') ? fotoPreview.querySelector('img').src : ''
+        };
+
+        localStorage.setItem(perfilKey, JSON.stringify(perfil));
+        inputNome.value = nome;
+        perfilCarregado = true;
+        tabAgendar.classList.remove('disabled');
+        tabAgendar.disabled = false;
+        perfilMessage.textContent = '✓ Perfil salvo com sucesso! Agora você pode acessar a agenda.';
+        perfilMessage.style.display = 'block';
+        setTimeout(() => {
+            perfilMessage.style.display = 'none';
+        }, 3000);
+    }
+
+    function handleFotoChange(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            fotoPreview.innerHTML = `<img src="${e.target.result}" alt="Foto do perfil">`;
+        };
+        reader.readAsDataURL(file);
+    }
+    function enviarAgendamento() {
+        if (!perfilCarregado) {
+            alert("Por favor, complete seu cadastro de perfil antes de agendar!");
+            switchTab('perfil');
+            return;
+        }
+
+        const nome = inputNome.value.trim();
+        const assunto = inputAssunto.value.trim();
+        const data = inputData.value;
+        const hora = inputHora.value;
+
+        if (!assunto || !data || !hora) {
+            alert("Por favor, preencha todos os campos!");
+            return;
+        }
+
+        if (isSlotBooked(data, hora)) {
+            alert("Esse horário já está ocupado. Escolha outro horário ou outra data.");
+            return;
+        }
+
+        // Verifica novamente se é quinta-feira por segurança
+        const diaSemana = new Date(data + 'T00:00:00').getDay();
+        if (diaSemana !== 4) {
+            alert("Michel atende apenas às quintas-feiras. Escolha uma quinta-feira.");
+            return;
+        }
+
+        const perfilSalvo = getPerfil();
+        const request = {
+            id: Date.now(),
+            nome,
+            assunto,
+            data,
+            hora,
+            status: 'pending',
+            sent: false,
+            createdAt: new Date().toISOString(),
+            perfil: perfilSalvo ? {
+                nome: perfilSalvo.nome || nome,
+                endereco: perfilSalvo.endereco || '',
+                telefone: perfilSalvo.telefone || '',
+                whatsapp: perfilSalvo.whatsapp || '',
+                email: perfilSalvo.email || '',
+                datanascimento: perfilSalvo.datanascimento || '',
+                foto: perfilSalvo.foto || ''
+            } : null
+        };
+
+        saveRequest(request);
+        updateRequestsUI();
+        refreshBookedDatesNote();
+
+        alert('Solicitação registrada. Aguarde confirmação em Gerenciar demandas.');
+
+        inputAssunto.value = '';
+        inputData.value = '';
+        inputHora.value = '';
+    }
+
+    function switchTab(tab) {
+        if (tab === 'agendar' && !perfilCarregado) {
+            alert('Complete seu cadastro antes de acessar a agenda.');
+            tabPerfil.click();
+            return;
+        }
+
+        const isPerfil = tab === 'perfil';
+        const isAgendar = tab === 'agendar';
+        tabPerfil.classList.toggle('active', isPerfil);
+        tabAgendar.classList.toggle('active', isAgendar);
+        tabDemandas.classList.toggle('active', !isAgendar && !isPerfil);
+        tabPerfilContent.classList.toggle('active', isPerfil);
+        tabAgendarContent.classList.toggle('active', isAgendar);
+        tabDemandasContent.classList.toggle('active', !isAgendar && !isPerfil);
+
+        if (!isAgendar && !isPerfil) {
+            if (!isAdminAuthenticated) {
+                adminLoginPanel.style.display = 'block';
+                requestsList.style.display = 'none';
+                adminLoginError.style.display = 'none';
+            } else {
+                adminLoginPanel.style.display = 'none';
+                requestsList.style.display = 'block';
+                updateRequestsUI();
+            }
+        }
+    }
+
+    function authenticateMichel() {
+        if (inputAdminPassword.value === adminPassword) {
+            isAdminAuthenticated = true;
+            adminLoginPanel.style.display = 'none';
+            requestsList.style.display = 'block';
+            adminLoginError.style.display = 'none';
+            inputAdminPassword.value = '';
+            updateRequestsUI();
+            return;
+        }
+        adminLoginError.textContent = 'Senha incorreta. Apenas Michel tem acesso.';
+        adminLoginError.style.display = 'block';
+    }
+
+    function getRequests() {
+        const stored = localStorage.getItem(requestsKey);
+        return stored ? JSON.parse(stored) : [];
+    }
+
+    function saveRequest(request) {
+        const requests = getRequests();
+        requests.push(request);
+        localStorage.setItem(requestsKey, JSON.stringify(requests));
+    }
+
+    function updateRequest(updatedRequest) {
+        const requests = getRequests();
+        const index = requests.findIndex(r => r.id === updatedRequest.id);
+        if (index !== -1) {
+            requests[index] = updatedRequest;
+            localStorage.setItem(requestsKey, JSON.stringify(requests));
+        }
+    }
+
+    function isSlotBooked(date, hora) {
+        return getRequests().some(r => r.data === date && r.hora === hora && r.status !== 'rejected');
+    }
+
+    function acceptRequest(id) {
+        const request = getRequests().find(r => r.id === id);
+        if (!request) return;
+        request.status = 'accepted';
+        if (!request.sent) {
+            request.sent = true;
+            sendRequestToWhatsApp(request);
+        }
+        updateRequest(request);
+        updateRequestsUI();
+        refreshBookedDatesNote();
+    }
+
+    function sendRequestToWhatsApp(request) {
+        const [ano, mes, dia] = request.data.split('-');
+        const dataFormatada = `${dia}/${mes}/${ano}`;
+        const mensagem = `Olá Michel, a reunião foi confirmada para o dia ${dataFormatada} às ${request.hora}.%0A%0AAssunto: ${request.assunto}%0A%0ANome: ${request.nome}`;
+        const url = `https://wa.me/${numeroMichel}?text=${encodeURIComponent(decodeURIComponent(mensagem))}`;
+        window.open(url, '_blank');
+    }
+
+    function rejectRequest(id) {
+        const request = getRequests().find(r => r.id === id);
+        if (!request) return;
+        request.status = 'rejected';
+        updateRequest(request);
+        updateRequestsUI();
+        refreshBookedDatesNote();
+    }
+
+    function updateRequestTime(id, newTime) {
+        if (!newTime) return;
+        const request = getRequests().find(r => r.id === id);
+        if (!request) return;
+
+        // Verifica se o novo horário já está ocupado por outro pedido na mesma data
+        const conflictingRequest = getRequests().find(r =>
+            r.id !== id && r.data === request.data && r.hora === newTime && r.status !== 'rejected'
+        );
+        if (conflictingRequest) {
+            alert(`Este horário (${newTime}) já está ocupado por outro pedido na mesma data.`);
+            return;
+        }
+
+        request.hora = newTime;
+        updateRequest(request);
+
+        // Atualiza o valor do input diretamente para feedback imediato
+        const timeInput = document.querySelector(`[data-time-input="${id}"]`);
+        if (timeInput) {
+            timeInput.value = newTime;
+        }
+
+        updateRequestsUI();
+        refreshBookedDatesNote();
+    }
+
+    function formatDisplayDate(date) {
+        const [ano, mes, dia] = date.split('-');
+        return `${dia}/${mes}/${ano}`;
+    }
+
+    function renderRequests() {
+        const requests = getRequests();
+        if (!requests.length) {
+            requestsList.innerHTML = '<p class="footer-note">Nenhuma demanda cadastrada ainda.</p>';
+            return;
+        }
+
+        const html = requests.map(request => {
+            const statusLabel = request.status === 'pending' ? 'Pendente' : request.status === 'accepted' ? 'Aceita' : 'Rejeitada';
+            const profileHtml = isAdminAuthenticated ? renderClientInfo(request) : '';
+            return `
+                <div class="request-card" data-id="${request.id}">
+                    <div class="request-header">
+                        <div>
+                            <strong>${request.nome}</strong>
+                            <div>${request.assunto}</div>
+                        </div>
+                        <span class="status ${request.status}">${statusLabel}</span>
+                    </div>
+                    <div><strong>Data:</strong> ${formatDisplayDate(request.data)}</div>
+                    <div class="form-group">
+                        <label for="hora-${request.id}">Horário:</label>
+                        <input type="time" id="hora-${request.id}" value="${request.hora}" data-time-input="${request.id}" step="3600" ${request.status === 'rejected' ? 'disabled' : ''} />
+                    </div>
+                    ${profileHtml ? `<button class="btn-info-client" data-action="toggle-client-info" data-id="${request.id}">Informações do cliente</button>` : ''}
+                    <div class="client-profile-section" style="display: none;">
+                        ${profileHtml}
+                    </div>
+                    <div class="request-actions">
+                        ${request.status !== 'rejected' ? `<button class="btn-accept" data-action="accept" data-id="${request.id}">Aceitar</button>` : ''}
+                        ${request.status === 'pending' ? `<button class="btn-reject" data-action="reject" data-id="${request.id}">Recusar</button>` : ''}
+                        ${request.status !== 'rejected' ? `<button class="btn-update-time" data-action="update-time" data-id="${request.id}">Atualizar horário</button>` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        requestsList.innerHTML = html;
+    }
+
+    function updateRequestsUI() {
+        renderRequests();
+    }
+
+    function resetarTestes() {
+        if (!confirm('Deseja realmente resetar os dados de teste? Isso apagará todas as demandas, agendamentos e perfil local.')) {
+            return;
+        }
+        localStorage.removeItem(requestsKey);
+        localStorage.removeItem(perfilKey);
+        perfilNome.value = '';
+        perfilEndereco.value = '';
+        perfilTelefone.value = '';
+        perfilWhatsapp.value = '';
+        perfilEmail.value = '';
+        perfilDataNascimento.value = '';
+        fotoPreview.innerHTML = '';
+        inputNome.value = '';
+        inputAssunto.value = '';
+        inputData.value = '';
+        inputHora.value = '';
+        divErro.style.display = 'none';
+        divBookedErro.style.display = 'none';
+        perfilCarregado = false;
+        updateRequestsUI();
+        refreshBookedDatesNote();
+    }
+
+    function refreshBookedDatesNote() {
+        const requests = getRequests().filter(r => r.status !== 'rejected');
+        if (!requests.length) {
+            pDatasAgendadas.textContent = 'Nenhuma data ou horário agendado ainda.';
+            return;
+        }
+        const formatted = requests.map(r => `${formatDisplayDate(r.data)} ${r.hora} (${r.status})`).join(', ');
+        pDatasAgendadas.textContent = `Slots já reservados: ${formatted}`;
+    }
+
+    // Opcional: evitar seleção de data anterior à hoje
+    (function setMinDateToday() {
+        const hoje = new Date();
+        const ano = hoje.getFullYear();
+        const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+        const dia = String(hoje.getDate()).padStart(2, '0');
+        inputData.min = `${ano}-${mes}-${dia}`;
+        refreshBookedDatesNote();
+        updateRequestsUI();
+    })();
+</script>
+</body>
+</html>
